@@ -5,7 +5,7 @@ extends Node
 signal lobby_changed
 signal lobby_error(message: String)
 
-const MOD_VERSION := "3.0.2"
+const MOD_VERSION := "3.1.0"
 const MAX_PLAYERS := 8
 const SEND_RATE = 30.0
 const SILENCE_TIMEOUT_MS = 3000 # menus, loading, or they left
@@ -37,6 +37,7 @@ const NameTagScene := preload("res://cirno_goes_online/name_tag.tscn")
 const MultiplayerMenuScene := preload("res://cirno_goes_online/multiplayer_menu.tscn")
 const ChatScene := preload("res://cirno_goes_online/chat.tscn")
 const MenuPatches := preload("res://cirno_goes_online/menu_patches.gd")
+const Commands := preload("res://cirno_goes_online/commands.gd")
 const CirnoColors := preload("res://cirno_goes_online/cirno_colors.gd")
 const PLAYER_SCENE := "res://scenes/player/player/player.tscn"
 
@@ -51,6 +52,7 @@ var cirno_colors := CirnoColors.default_colors()
 var _send_cooldown = 0.0
 var _own_tag: Node3D
 var _chat: Control
+var _commands: Node
 var _host_id = 0
 var _known_names = {}
 var _playing_online = false
@@ -79,6 +81,8 @@ func _ready() -> void:
 	# the game only saves keys for actions in this list
 	input_menu.input_actions["CHAT"] = "CHAT"
 	add_child(MenuPatches.new())
+	_commands = Commands.new()
+	add_child(_commands)
 	get_tree().node_added.connect(_on_node_added)
 	_bump_sound = _make_sound("bump.mp3")
 	_head_jump_sound = _make_sound("headjump.mp3")
@@ -192,6 +196,9 @@ func invite_friends() -> void:
 
 
 func send_chat(text: String) -> void:
+	if text.begins_with("/"):
+		_commands.run(text)
+		return
 	_send_to_others(EVENT_CHANNEL, {"chat": text})
 	_chat.add_message(own_name(), player_color(SteamManager.STEAM_USER_ID), text)
 
@@ -362,6 +369,11 @@ func _on_lobby_joined(id: int, _permissions: int, _locked: bool, response: int) 
 	lobby_id = id
 	_host_id = Steam.getLobbyOwner(id)
 	_show_multiplayer_menu() # before the version check so the error has somewhere to show
+
+	if str(SteamManager.STEAM_USER_ID) in Steam.getLobbyData(id, "bans").split(",", false):
+		leave()
+		lobby_error.emit("Bad baka!")
+		return
 
 	if not is_host() and Steam.getLobbyData(id, "cirno_goes_online_version") != MOD_VERSION:
 		leave()
@@ -592,6 +604,12 @@ func _receive_events() -> void:
 			_send(sender, EVENT_CHANNEL, {"world": _shared_world()})
 		elif data.has("world") and waiting_for_world:
 			_start_online_game(data.world)
+		elif data.has("cmd"):
+			_commands.handle(sender, data)
+		elif data.has("sys") and sender == Steam.getLobbyOwner(lobby_id) and is_instance_valid(_chat):
+			_chat.add_system_message(str(data.sys))
+		elif data.has("boot") and sender == Steam.getLobbyOwner(lobby_id):
+			_on_host_left()
 
 
 # goes through the normal pickup code so unlocks and sounds work
