@@ -16,7 +16,7 @@ Online co-op multiplayer mod for [Cirno! Lifts a Boulder](https://store.steampow
 
 1. Download `Cirno-Goes-Online` from the recent releases
 2. Put what's inside the zip into where Cirno! Lifts a Boulder is.
-3. You should see `override.cfg` and `cirno_goes_online/` next to `Cirno! Lifts a Boulder.exe`
+3. You should see `override.cfg`, `cirno_goes_online/` and `charmodtest/` next to `Cirno! Lifts a Boulder.exe`
 4. Launch the game and the mod should be loaded.
 
 Everyone in the lobby needs the same version of the mod. If yours is old you'll get a message when you try to join.
@@ -29,13 +29,14 @@ Everyone in the lobby needs the same version of the mod. If yours is old you'll 
 
 ### Uninstall
 
-Delete `override.cfg` and the `cirno_goes_online/` folder from the game directory.
+Delete `override.cfg` and the `cirno_goes_online/` and `charmodtest/` folders from the game directory.
 
 ## Credits
 
 - **New Wunk City Modding Discord Server** - helping me when I was stuck on some problems.
 - **Caesor** - reoccurring playtester
 - **Somatic** - extra programmer
+- **MaukWM** - made the [CLAB Characters Mod](https://github.com/MaukWM/CLAB-Characters-Mod-Test) the character selector is based on
 
 ## License
 
