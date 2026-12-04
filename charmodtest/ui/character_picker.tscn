@@ -3,6 +3,7 @@
 [ext_resource type="Theme" uid="uid://c0dccftkuuta8" path="res://theme_stuff/themes/UITheme.tres" id="1"]
 [ext_resource type="Script" uid="uid://dpa74rhn6ruyj" path="res://charmodtest/ui/character_picker.gd" id="2"]
 [ext_resource type="Texture2D" uid="uid://be5jp7l2cnp6y" path="res://sprites/ui/selector.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://8402tfmu3rth" path="res://charmodtest/sprites/character_select_background.png" id="4_8xia3"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_prev"]
 atlas = ExtResource("3")
@@ -62,3 +63,9 @@ layout_mode = 2
 texture_normal = SubResource("AtlasTexture_next")
 ignore_texture_size = true
 stretch_mode = 5
+
+[node name="CharacterSelectBackground" type="Sprite2D" parent="." unique_id=700983246]
+show_behind_parent = true
+position = Vector2(125, 122)
+scale = Vector2(1.3125, 1.3125)
+texture = ExtResource("4_8xia3")

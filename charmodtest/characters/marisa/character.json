@@ -1,19 +1,28 @@
 {
 	"display_name": "Marisa",
 	"stats": {
-		"jump_impulse_immediate": 21.0,
-		"input_speed_cap": 14.0,
-		"default_input_speed_cap": 14.0
+		"input_speed_cap": 10.0,
+		"default_input_speed_cap": 10.0,
+		"jump_impulse_immediate": 14.75,
+		"jump_impulse_extend_immediate": 13.75,
+		"base_acceleration": 24.0,
+		"air_acceleration": 12.0,
+		"energy_recovery_pause_time": 0.525,
+		"energy_runout_penalty_mult": 2.0,
+		"energy_recovery_amount": 65.0,
+		"skid_deacceleration": 72.0,
+		"run_to_skid_threshold": 9.0,
+		"skid_min_duration": 0.15,
+		"coyote_time": 0.15,
 	},
 	"abilities": {
 		"dash": {
 			"replaces": "flutter_jump",
-			"speed": 30.0,
-			"lift": 5.0,
+			"speed": 22.5,
+			"lift": 27.5,
 			"cooldown": 0.5
 		}
 	},
 	"disable": [
-		"float"
 	]
 }

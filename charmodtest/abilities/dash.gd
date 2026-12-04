@@ -18,7 +18,7 @@ func activate() -> void:
 	if direction == Vector3.ZERO:
 		return
 
-	var speed := float(config.get("speed", 26.0))
-	var lift := float(config.get("lift", 4.0))
+	var speed := float(config.get("speed", 22.5))
+	var lift := float(config.get("lift", 27.5))
 	player.velocity = Vector3(direction.x * speed, player.velocity.y + lift, direction.z * speed)
 	start_cooldown()
