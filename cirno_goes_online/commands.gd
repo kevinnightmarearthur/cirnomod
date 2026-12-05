@@ -89,6 +89,14 @@ func tell_everyone(text: String, skip := 0) -> void:
 			tell(id, text)
 
 
+func sound_everyone(s: String, skip := 0) -> void:
+	for id in Online.members():
+		if id == SteamManager.STEAM_USER_ID:
+			Online._sounds[s].play()
+		elif id != skip:
+			Online._send(id, Online.EVENT_CHANNEL, {"sfx": s})
+
+
 func handle(sender: int, data: Dictionary) -> void:
 	if not Online.is_host():
 		return
@@ -134,6 +142,7 @@ func handle(sender: int, data: Dictionary) -> void:
 		admins.append(str(target))
 		Steam.setLobbyData(Online.lobby_id, "admins", ",".join(admins))
 		tell_everyone(target_name + " is now an admin.")
+		sound_everyone("admin")
 	elif cmd == "demote":
 		if sender != SteamManager.STEAM_USER_ID:
 			tell(sender, "Only the host can use /demote.")
@@ -145,6 +154,7 @@ func handle(sender: int, data: Dictionary) -> void:
 		admins.erase(str(target))
 		Steam.setLobbyData(Online.lobby_id, "admins", ",".join(admins))
 		tell_everyone(target_name + " isn't an admin anymore.")
+		sound_everyone("demote")
 	elif cmd == "votekick" or cmd == "voteban":
 		if vote_target != 0:
 			tell(sender, "People want that guy gone too.")
@@ -157,6 +167,7 @@ func handle(sender: int, data: Dictionary) -> void:
 		if cmd == "voteban":
 			what = "ban "
 		tell_everyone(Online.player_name(sender) + " started a vote to " + what + target_name + ". Type /yes to agree (30s).")
+		sound_everyone("vote")
 		check_vote()
 
 
@@ -187,6 +198,7 @@ func boot(id: int) -> void:
 		admins.erase(str(id))
 		Steam.setLobbyData(Online.lobby_id, "admins", ",".join(admins))
 	Online._send(id, Online.EVENT_CHANNEL, {"boot": true})
+	sound_everyone("kick", id)
 
 
 func _process(delta: float) -> void:

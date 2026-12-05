@@ -69,6 +69,7 @@ var _flying_items = {} # item -> the cirno it flies to
 var _bump_cooldown = 0.0
 var _bump_sound: AudioStreamPlayer
 var _head_jump_sound: AudioStreamPlayer
+var _sounds = {}
 var _remote_ice_platforms = {} # steam id -> their ice platform
 var _sent_ice_platform: Node3D
 var _sent_ice_message = {}
@@ -86,6 +87,9 @@ func _ready() -> void:
 	get_tree().node_added.connect(_on_node_added)
 	_bump_sound = _make_sound("bump.mp3")
 	_head_jump_sound = _make_sound("headjump.mp3")
+	for s in ["join", "leave", "vote", "kick", "admin", "demote", "booted"]:
+		_sounds[s] = _make_sound(s + ".mp3")
+		_sounds[s].bus = "MenuSoundEffects"
 	# wait for the main scene, a steam invite opens the lobby menu straight away
 	_connect_steam.call_deferred()
 
@@ -93,7 +97,7 @@ func _ready() -> void:
 # our mp3s arent imported like game sounds so we load it via file
 func _make_sound(file_name: String) -> AudioStreamPlayer:
 	var sound = AudioStreamPlayer.new()
-	sound.stream = AudioStreamMP3.load_from_file("res://cirno_goes_online/" + file_name)
+	sound.stream = AudioStreamMP3.load_from_file("res://cirno_goes_online/sounds/" + file_name)
 	sound.bus = "SoundEffects" # so the sfx volume slider works on it
 	add_child(sound)
 	return sound
@@ -372,6 +376,7 @@ func _on_lobby_joined(id: int, _permissions: int, _locked: bool, response: int) 
 
 	if str(SteamManager.STEAM_USER_ID) in Steam.getLobbyData(id, "bans").split(",", false):
 		leave()
+		_sounds["booted"].play()
 		lobby_error.emit("Bad baka!")
 		return
 
@@ -394,6 +399,7 @@ func _on_lobby_chat_update(id: int, changed_id: int, _making_change_id: int, cha
 		return
 	if is_instance_valid(_chat):
 		_chat.add_system_message("%s %s the game." % [player_name(changed_id), "joined" if joined else "left"])
+	_sounds["join" if joined else "leave"].play()
 	if not joined:
 		Steam.closeSessionWithUser(changed_id)
 		_remove_remote_cirno(changed_id)
@@ -405,6 +411,7 @@ func _on_lobby_chat_update(id: int, changed_id: int, _making_change_id: int, cha
 
 
 func _on_host_left() -> void:
+	_sounds["booted"].play()
 	if Globals.CURRENT_GAME_STATE == Globals.GAME_STATE.MAIN_MENU:
 		leave()
 	else:
@@ -608,6 +615,8 @@ func _receive_events() -> void:
 			_commands.handle(sender, data)
 		elif data.has("sys") and sender == Steam.getLobbyOwner(lobby_id) and is_instance_valid(_chat):
 			_chat.add_system_message(str(data.sys))
+		elif data.has("sfx") and sender == Steam.getLobbyOwner(lobby_id):
+			_sounds[data.sfx].play()
 		elif data.has("boot") and sender == Steam.getLobbyOwner(lobby_id):
 			_on_host_left()
 
