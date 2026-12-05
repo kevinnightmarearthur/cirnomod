@@ -52,6 +52,24 @@ func on_player_ready(player: Node) -> void:
 	StatsApplier.apply(player, def.get("stats", {}))
 	player.disabled_abilities = def.get("disable", [])
 	_add_abilities(player, def.get("abilities", {}))
+	if id == "daiyousei":
+		var gltf = GLTFDocument.new()
+		var state = GLTFState.new()
+		state.use_named_skin_binds = true
+		gltf.append_from_file(ProjectSettings.globalize_path(MOD_DIR + "characters/daiyousei/daiyousei.glb"), state)
+		var dai = gltf.generate_scene(state)
+		var skel = player.get_node("%Skin/Armature/Skeleton3D")
+		for mesh in skel.get_children():
+			if mesh is MeshInstance3D:
+				mesh.visible = false
+		var mat = StandardMaterial3D.new()
+		mat.albedo_color = Color(0.8, 0.8, 0.85) # TODO: Daiyousei Textures
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		for mesh in dai.find_children("*", "MeshInstance3D", true, false):
+			mesh.reparent(skel, false)
+			mesh.skeleton = NodePath("..")
+			mesh.material_override = mat
+		dai.free()
 	print("CharModTest: player ready as %s" % registry.display_name(id))
 
 
