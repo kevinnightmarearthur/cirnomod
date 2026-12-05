@@ -52,11 +52,11 @@ func on_player_ready(player: Node) -> void:
 	StatsApplier.apply(player, def.get("stats", {}))
 	player.disabled_abilities = def.get("disable", [])
 	_add_abilities(player, def.get("abilities", {}))
-	if id == "daiyousei":
+	if FileAccess.file_exists(def["dir"] + "model.glb"):
 		var gltf = GLTFDocument.new()
 		var state = GLTFState.new()
 		state.use_named_skin_binds = true
-		gltf.append_from_file(ProjectSettings.globalize_path(MOD_DIR + "characters/daiyousei/daiyousei.glb"), state)
+		gltf.append_from_file(def["dir"] + "model.glb", state)
 		var dai = gltf.generate_scene(state)
 		var skel = player.get_node("%Skin/Armature/Skeleton3D")
 		for mesh in skel.get_children():
