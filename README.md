@@ -37,6 +37,7 @@ Delete `override.cfg` and the `cirno_goes_online/` and `charmodtest/` folders fr
 - **Caesor** - reoccurring playtester
 - **Somatic** - extra programmer
 - **MaukWM** - made the [CLAB Characters Mod](https://github.com/MaukWM/CLAB-Characters-Mod-Test) the character selector is based on
+- **Everlasting Maya** - created the Daiyousei model & ability concepts
 
 ## License
 
