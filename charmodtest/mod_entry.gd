@@ -70,6 +70,18 @@ func on_player_ready(player: Node) -> void:
 			mesh.skeleton = NodePath("..")
 			mesh.material_override = mat
 		dai.free()
+	var wheel = Globals.GAME_HUD_NODE.get_node("StaminaWheel")
+	wheel.texture_progress = load("res://sprites/gameplay_ui/stamina/StaminaWheelFull.png")
+	if FileAccess.file_exists(def["dir"] + "stamina_wheel.png"):
+		wheel.texture_progress = ImageTexture.create_from_image(Image.load_from_file(def["dir"] + "stamina_wheel.png"))
+	var item_mat = load("res://models/src/Items/Item_texshader_Special.tres")
+	item_mat.set_shader_parameter("texture_albedo", load("res://models/src/Items/SpecialItem_Texture.png"))
+	if FileAccess.file_exists(def["dir"] + "special_item.png"):
+		item_mat.set_shader_parameter("texture_albedo", ImageTexture.create_from_image(Image.load_from_file(def["dir"] + "special_item.png")))
+	var impostor_mat = load("res://models/src/Items/impostor_draw_special.tres")
+	impostor_mat.set_shader_parameter("texture_albedo", load("res://models/src/Items/SpecialImpostor.png"))
+	if FileAccess.file_exists(def["dir"] + "special_impostor.png"):
+		impostor_mat.set_shader_parameter("texture_albedo", ImageTexture.create_from_image(Image.load_from_file(def["dir"] + "special_impostor.png")))
 	print("CharModTest: player ready as %s" % registry.display_name(id))
 
 
